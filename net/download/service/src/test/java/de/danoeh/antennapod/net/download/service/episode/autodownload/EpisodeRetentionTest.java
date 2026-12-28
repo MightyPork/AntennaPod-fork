@@ -16,6 +16,8 @@ import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.net.download.serviceinterface.AutoDownloadManager;
+import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
+import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterfaceStub;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.net.sync.serviceinterface.SynchronizationQueue;
 import de.danoeh.antennapod.net.sync.serviceinterface.SynchronizationQueueStub;
@@ -65,6 +67,7 @@ public class EpisodeRetentionTest {
         SynchronizationSettings.init(context);
         AutoDownloadManager.setInstance(new AutoDownloadManagerImpl());
         SynchronizationQueue.setInstance(new SynchronizationQueueStub());
+        DownloadServiceInterface.setImpl(new DownloadServiceInterfaceStub());
 
         feed = new Feed("url", null, "title");
         feed.setItems(new ArrayList<>());
@@ -209,6 +212,64 @@ public class EpisodeRetentionTest {
 
         assertEquals(Collections.singleton(fromInbox.getMedia().getDownloadUrl()),
                 FeedRetentionPreferences.getAutoDownloaded(context).keySet());
+    }
+
+    @Test
+    public void testResetRearmsUnplayedEpisodesInsideRetention() throws IOException {
+        FeedItem recent = addDownloadedItem(RECENT_AGE_DAYS);
+        recent.disableAutoDownload();
+        FeedItem expired = addDownloadedItem(EXPIRED_AGE_DAYS);
+        FeedItem played = addDownloadedItem(RECENT_AGE_DAYS);
+        played.setPlayed(true);
+        saveFeedWithRetention();
+        enableGlobalAutoDownload();
+        FeedRetentionPreferences.noteAutoDownloaded(context, recent.getMedia().getDownloadUrl());
+        PodDBAdapter adapter = PodDBAdapter.getInstance();
+        adapter.open();
+        adapter.setQueue(Collections.singletonList(recent));
+        adapter.close();
+
+        EpisodeRetention.resetAutomaticDownloads(context);
+
+        assertFalse(mediaFile(recent).exists());
+        assertFalse(mediaFile(expired).exists());
+        assertFalse(mediaFile(played).exists());
+        assertEquals(0, DBReader.getQueueIDList().size());
+        assertTrue(FeedRetentionPreferences.getAutoDownloaded(context).isEmpty());
+        FeedItem rearmed = DBReader.getFeedItem(recent.getId());
+        assertTrue(rearmed.isNew());
+        assertTrue(rearmed.isAutoDownloadEnabled());
+        assertFalse(DBReader.getFeedItem(expired.getId()).isNew());
+        assertTrue(DBReader.getFeedItem(played.getId()).isPlayed());
+    }
+
+    @Test
+    public void testResetGivesNothingBackToUnlimitedPodcasts() throws IOException {
+        FeedItem recent = addDownloadedItem(RECENT_AGE_DAYS);
+        saveFeed();
+        enableGlobalAutoDownload();
+
+        EpisodeRetention.resetAutomaticDownloads(context);
+
+        assertFalse(mediaFile(recent).exists());
+        assertFalse(DBReader.getFeedItem(recent.getId()).isNew());
+    }
+
+    @Test
+    public void testResetRearmsOnlyNewestEpisodesUpToFeedDownloadLimit() throws IOException {
+        FeedItem newest = addDownloadedItem(1);
+        FeedItem middle = addDownloadedItem(2);
+        FeedItem oldest = addDownloadedItem(3);
+        saveFeedWithRetention();
+        enableGlobalAutoDownload();
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putString(FeedRetentionPreferences.PREF_FEED_DOWNLOAD_LIMIT, "2").commit();
+
+        EpisodeRetention.resetAutomaticDownloads(context);
+
+        assertTrue(DBReader.getFeedItem(newest.getId()).isNew());
+        assertTrue(DBReader.getFeedItem(middle.getId()).isNew());
+        assertFalse(DBReader.getFeedItem(oldest.getId()).isNew());
     }
 
     @Test

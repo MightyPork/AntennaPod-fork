@@ -56,6 +56,14 @@ public abstract class FeedRetentionPreferences {
         getPrefs(context).edit().remove(PREFIX_AUTO_DOWNLOADED + mediaUrl).apply();
     }
 
+    public static void forgetAllAutoDownloaded(Context context) {
+        SharedPreferences.Editor editor = getPrefs(context).edit();
+        for (String mediaUrl : getAutoDownloaded(context).keySet()) {
+            editor.remove(PREFIX_AUTO_DOWNLOADED + mediaUrl);
+        }
+        editor.apply();
+    }
+
     public static Map<String, Long> getAutoDownloaded(Context context) {
         Map<String, Long> notedTimeByMediaUrl = new HashMap<>();
         for (Map.Entry<String, ?> entry : getPrefs(context).getAll().entrySet()) {

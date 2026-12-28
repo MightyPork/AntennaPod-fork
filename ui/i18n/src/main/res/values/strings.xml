@@ -839,6 +839,10 @@
     <string name="feed_retention_title">Keep automatic downloads</string>
     <string name="feed_download_limit_title">Episode limit per podcast</string>
     <string name="feed_download_limit_summary">Automatic download skips a podcast that already has this many downloaded episodes</string>
+    <string name="feed_retention_reset_title">Reset automatic downloads</string>
+    <string name="feed_retention_reset_sum">Delete all downloads, empty the queue and download again what the retention settings keep</string>
+    <string name="feed_retention_reset_confirm">This deletes all downloaded episodes and empties the queue. Unplayed episodes that their podcast\'s retention still keeps return to the inbox and are downloaded again. Podcasts with unlimited retention get nothing back.</string>
+    <string name="feed_retention_reset_started">Resetting automatic downloads</string>
     <string name="episode_filters_label">Episode filter</string>
     <string name="episode_filters_description">List of terms used to decide if an episode should be included or excluded when auto downloading</string>
     <string name="add_term">Add term</string>

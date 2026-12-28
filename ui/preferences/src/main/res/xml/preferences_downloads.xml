@@ -35,6 +35,10 @@
             android:key="prefFeedRetentionDays"
             android:title="@string/feed_retention_title"
             android:defaultValue="0"/>
+        <Preference
+            android:key="prefResetAutoDownloads"
+            android:summary="@string/feed_retention_reset_sum"
+            android:title="@string/feed_retention_reset_title"/>
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:enabled="true"
