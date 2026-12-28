@@ -31,6 +31,10 @@
             android:key="prefAutoDeleteScreen"
             android:summary="@string/pref_auto_delete_sum"
             android:title="@string/pref_auto_delete_title"/>
+        <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
+            android:key="prefFeedRetentionDays"
+            android:title="@string/feed_retention_title"
+            android:defaultValue="0"/>
         <SwitchPreferenceCompat
             android:defaultValue="false"
             android:enabled="true"

@@ -85,6 +85,11 @@
             android:key="includeAutoDownload"
             android:title="@string/auto_download_label" />
 
+        <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
+            android:icon="@drawable/ic_delete_auto"
+            android:key="retentionDays"
+            android:title="@string/feed_retention_title" />
+
         <Preference
             android:key="episodeFilter"
             android:summary="@string/episode_filters_description"

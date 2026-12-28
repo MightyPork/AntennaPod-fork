@@ -39,6 +39,7 @@ import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
 import de.danoeh.antennapod.storage.database.FeedDatabaseWriter;
+import de.danoeh.antennapod.storage.preferences.FeedRetentionPreferences;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.ui.preferences.screen.synchronization.AuthenticationDialog;
 import de.danoeh.antennapod.ui.screen.feed.RenameFeedDialog;
@@ -60,6 +61,7 @@ public class FeedSettingsPreferenceFragment extends PreferenceFragmentCompat {
     private static final String EXTRA_FEED_ID = "de.danoeh.antennapod.extra.feedId";
     private static final String PREF_EPISODE_FILTER = "episodeFilter";
     private static final String PREF_AUTODOWNLOAD = "includeAutoDownload";
+    private static final String PREF_RETENTION = "retentionDays";
     private static final String PREF_SCREEN = "feedSettingsScreen";
     private static final String PREF_AUTHENTICATION = "authentication";
     private static final String PREF_AUTO_DELETE = "autoDelete";
@@ -141,11 +143,13 @@ public class FeedSettingsPreferenceFragment extends PreferenceFragmentCompat {
                     updateAutoDeleteSummary();
                     updateAutoDownloadEnabledSummary();
                     updateNewEpisodesActionSummary();
+                    updateRetentionSummary();
 
                     findPreference(PREF_RECONNECT_LOCAL_FOLDER).setVisible(feed.isLocalFeed());
                     if (feed.isLocalFeed()) {
                         findPreference(PREF_AUTHENTICATION).setVisible(false);
                         findPreference(PREF_AUTODOWNLOAD).setVisible(false);
+                        findPreference(PREF_RETENTION).setVisible(false);
                         findPreference(PREF_EPISODE_FILTER).setVisible(false);
                         findPreference(PREF_EDIT_FEED_URL).setVisible(false);
                     }
@@ -260,6 +264,12 @@ public class FeedSettingsPreferenceFragment extends PreferenceFragmentCompat {
             updateNewEpisodesActionSummary();
             return false;
         });
+        findPreference(PREF_RETENTION).setOnPreferenceChangeListener((preference, newValue) -> {
+            FeedRetentionPreferences.setFeedDays(getContext(), feed.getDownloadUrl(),
+                    Integer.parseInt((String) newValue));
+            updateRetentionSummary();
+            return false;
+        });
         findPreference(PREF_TAGS).setOnPreferenceClickListener(preference -> {
             TagSettingsDialog.newInstance(Collections.singletonList(feedPreferences))
                     .show(getChildFragmentManager(), TagSettingsDialog.TAG);
@@ -364,6 +374,17 @@ public class FeedSettingsPreferenceFragment extends PreferenceFragmentCompat {
         };
         autoDownloadPreference.setSummary(summary);
         autoDownloadPreference.setValue("" + feedPreferences.getAutoDownload().code);
+    }
+
+    private void updateRetentionSummary() {
+        ListPreference retentionPreference = findPreference(PREF_RETENTION);
+        int feedDays = FeedRetentionPreferences.getFeedDays(getContext(), feed.getDownloadUrl());
+        RetentionPresets.showFeedPresets(retentionPreference);
+        retentionPreference.setValue("" + feedDays);
+        retentionPreference.setSummary(feedDays == FeedRetentionPreferences.GLOBAL
+                ? getString(R.string.global_default_with_value, RetentionPresets.getLabel(getContext(),
+                        FeedRetentionPreferences.getGlobalDays(getContext())))
+                : RetentionPresets.getLabel(getContext(), feedDays));
     }
 
     private void addLocalFolderResult(final Uri uri) {

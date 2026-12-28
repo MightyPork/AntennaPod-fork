@@ -37,6 +37,7 @@ public class AutomaticDownloadAlgorithm {
      */
     public Runnable autoDownloadUndownloadedItems(final Context context) {
         return () -> {
+            EpisodeRetention.deleteExpired(context);
 
             // true if we should auto download based on network status
             boolean networkShouldAutoDl = NetworkUtils.isAutoDownloadAllowed();
@@ -72,7 +73,8 @@ public class AutomaticDownloadAlgorithm {
                     if (!item.isAutoDownloadEnabled()
                             || item.isDownloaded()
                             || !item.hasMedia()
-                            || item.getFeed().isLocalFeed()) {
+                            || item.getFeed().isLocalFeed()
+                            || EpisodeRetention.isTooOldToAutoDownload(context, item)) {
                         it.remove();
                     }
                 }
@@ -98,6 +100,7 @@ public class AutomaticDownloadAlgorithm {
                     Log.d(TAG, "Enqueueing " + itemsToDownload.size() + " items for download");
 
                     for (FeedItem episode : itemsToDownload) {
+                        EpisodeRetention.noteAutoDownload(context, episode);
                         DownloadServiceInterface.get().download(context, episode);
                     }
                 }

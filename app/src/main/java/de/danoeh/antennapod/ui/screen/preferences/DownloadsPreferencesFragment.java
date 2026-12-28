@@ -2,10 +2,13 @@ package de.danoeh.antennapod.ui.screen.preferences;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import androidx.preference.ListPreference;
 import androidx.preference.PreferenceManager;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
+import de.danoeh.antennapod.storage.preferences.FeedRetentionPreferences;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
+import de.danoeh.antennapod.ui.screen.feed.preferences.RetentionPresets;
 import de.danoeh.antennapod.ui.preferences.screen.AnimatedPreferenceFragment;
 import de.danoeh.antennapod.ui.preferences.screen.ProxyDialog;
 import de.danoeh.antennapod.ui.preferences.screen.downloads.ChooseDataFolderDialog;
@@ -23,6 +26,9 @@ public class DownloadsPreferencesFragment extends AnimatedPreferenceFragment
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.preferences_downloads);
+        ListPreference retentionPreference = findPreference(FeedRetentionPreferences.PREF_GLOBAL_DAYS);
+        RetentionPresets.showGlobalPresets(retentionPreference);
+        retentionPreference.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         setupNetworkScreen();
     }
 
