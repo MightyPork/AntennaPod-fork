@@ -869,6 +869,9 @@ public class DBWriter {
             if (oldState == Feed.STATE_NOT_SUBSCRIBED && newState == Feed.STATE_SUBSCRIBED) {
                 feed.getPreferences().setKeepUpdated(true);
                 DBWriter.setFeedPreferences(feed.getPreferences());
+                if (RetentionWindow.isManaged(context, feed)) {
+                    adapter.storeFeedItemlist(RetentionWindow.rearmEpisodes(context, feed));
+                }
                 FeedUpdateManager.getInstance().runOnceOrAsk(context, feed);
                 SynchronizationQueue.getInstance().enqueueFeedAdded(feed.getDownloadUrl());
                 DBReader.getFeedItemList(feed, FeedItemFilter.unfiltered(),

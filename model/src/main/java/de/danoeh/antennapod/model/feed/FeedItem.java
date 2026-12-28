@@ -402,6 +402,10 @@ public class FeedItem implements Serializable {
         this.autoDownloadEnabled = false;
     }
 
+    public void enableAutoDownload() {
+        this.autoDownloadEnabled = true;
+    }
+
     public boolean isAutoDownloadEnabled() {
         return this.autoDownloadEnabled;
     }

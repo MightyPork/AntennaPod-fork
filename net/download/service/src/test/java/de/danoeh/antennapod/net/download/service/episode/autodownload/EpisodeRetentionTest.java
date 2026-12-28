@@ -16,6 +16,7 @@ import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.net.download.serviceinterface.AutoDownloadManager;
+import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.net.sync.serviceinterface.SynchronizationQueue;
 import de.danoeh.antennapod.net.sync.serviceinterface.SynchronizationQueueStub;
 import de.danoeh.antennapod.storage.database.DBReader;
@@ -35,6 +36,7 @@ import org.robolectric.RobolectricTestRunner;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 
 @RunWith(RobolectricTestRunner.class)
 public class EpisodeRetentionTest {
@@ -207,6 +209,38 @@ public class EpisodeRetentionTest {
 
         assertEquals(Collections.singleton(fromInbox.getMedia().getDownloadUrl()),
                 FeedRetentionPreferences.getAutoDownloaded(context).keySet());
+    }
+
+    @Test
+    public void testSubscribingRearmsEpisodesInsideRetention() throws Exception {
+        FeedUpdateManager.setInstance(mock(FeedUpdateManager.class));
+        FeedItem recent = addUndownloadedItem(RECENT_AGE_DAYS);
+        recent.disableAutoDownload();
+        FeedItem expired = addUndownloadedItem(EXPIRED_AGE_DAYS);
+        feed.setState(Feed.STATE_NOT_SUBSCRIBED);
+        saveFeedWithRetention();
+        enableGlobalAutoDownload();
+
+        DBWriter.setFeedState(context, DBReader.getFeed(feed.getId(), false, 0, 0), Feed.STATE_SUBSCRIBED).get();
+
+        FeedItem rearmed = DBReader.getFeedItem(recent.getId());
+        assertTrue(rearmed.isNew());
+        assertTrue(rearmed.isAutoDownloadEnabled());
+        assertFalse(DBReader.getFeedItem(expired.getId()).isNew());
+    }
+
+    private FeedItem addUndownloadedItem(int ageDays) {
+        int index = feed.getItems().size();
+        Date pubDate = new Date(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(ageDays));
+        FeedItem item = new FeedItem(0, "title " + index, "id" + index, "link", pubDate, FeedItem.UNPLAYED, feed);
+        item.setMedia(new FeedMedia(0, item, 1, 0, 1L, "m", null, "url" + index, 0, null, 0, 0));
+        feed.getItems().add(item);
+        return item;
+    }
+
+    private void enableGlobalAutoDownload() {
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putBoolean(UserPreferences.PREF_AUTODL_GLOBAL, true).commit();
     }
 
     private FeedItem addDownloadedItem(int ageDays) throws IOException {
