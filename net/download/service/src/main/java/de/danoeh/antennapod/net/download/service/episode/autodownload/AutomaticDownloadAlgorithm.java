@@ -78,6 +78,7 @@ public class AutomaticDownloadAlgorithm {
                         it.remove();
                     }
                 }
+                FeedDownloadLimit.removeCandidatesOverLimit(context, candidates);
 
                 int autoDownloadableEpisodes = candidates.size();
                 int downloadedEpisodes = DBReader.getTotalEpisodeCount(new FeedItemFilter(FeedItemFilter.DOWNLOADED));

@@ -11,6 +11,8 @@ public abstract class FeedRetentionPreferences {
     public static final int GLOBAL = -1;
     public static final int UNLIMITED = 0;
     public static final String PREF_GLOBAL_DAYS = "prefFeedRetentionDays";
+    public static final int NO_FEED_DOWNLOAD_LIMIT = 0;
+    public static final String PREF_FEED_DOWNLOAD_LIMIT = "prefFeedDownloadLimit";
     private static final String PREF_NAME = "FeedRetention";
     private static final String PREFIX_DAYS = "days_";
     private static final String PREFIX_AUTO_DOWNLOADED = "auto_";
@@ -27,6 +29,11 @@ public abstract class FeedRetentionPreferences {
     public static int getGlobalDays(Context context) {
         return Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(PREF_GLOBAL_DAYS, "" + UNLIMITED));
+    }
+
+    public static int getFeedDownloadLimit(Context context) {
+        return Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(PREF_FEED_DOWNLOAD_LIMIT, "" + NO_FEED_DOWNLOAD_LIMIT));
     }
 
     public static int getFeedDays(Context context, String feedUrl) {
